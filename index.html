@@ -37,6 +37,14 @@
       </div>
 
       <div class="topbar-actions">
+        <!-- Canlı Bulut Senkronizasyonu Durumu -->
+        <button type="button" id="cloudSyncBtn" class="icon-btn cloud-sync-btn" data-i18n-title="cloudBtnTitle" title="Bulut Senkronizasyonu" aria-label="Bulut Senkronizasyonu">
+          <span id="cloudTopbarDot" class="cloud-dot state-off" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+          </svg>
+        </button>
+
         <!-- Hızlı Arama -->
         <button type="button" id="searchBtn" class="icon-btn" data-i18n-title="searchBtnTitle" title="Hedeflerde ara (Ctrl+K)" aria-label="Hedeflerde ara">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -565,6 +573,44 @@
           <button type="button" id="openHeatmapBtn" class="btn-secondary" data-i18n="openHeatmapBtn">Haritayı Aç</button>
         </div>
 
+        <!-- Bulut Senkronizasyonu (Canlı Cihazlar Arası Eşitleme) -->
+        <div id="cloudSyncCard" class="backup-setting-card cloud-sync-card">
+          <div class="backup-status-row">
+            <div class="setting-info">
+              <strong data-i18n="cloudTitle">Bulut Senkronizasyonu (Canlı)</strong>
+              <span id="cloudStatusMeta" data-i18n="cloudDescSignedOut">Telefon ve bilgisayar arasında görev, ilerleme ve sayaçları anlık eşitleyin</span>
+            </div>
+            <span id="cloudStatusPill" class="cloud-status-pill state-off" data-i18n="cloudPillOff">Kapalı</span>
+          </div>
+
+          <div class="backup-divider"></div>
+
+          <!-- Giriş / Kayıt Alanı (Oturum Yoksa) -->
+          <div id="cloudSignedOutBox" class="cloud-auth-box">
+            <div class="mini-segment cloud-mode-segment" role="group">
+              <button type="button" class="mini-seg-btn active" data-cloud-mode="signin" data-i18n="cloudTabSignIn">Giriş Yap</button>
+              <button type="button" class="mini-seg-btn" data-cloud-mode="signup" data-i18n="cloudTabSignUp">Kayıt Ol</button>
+            </div>
+            <form id="cloudAuthForm" class="cloud-auth-form" autocomplete="on" novalidate>
+              <input type="email" id="cloudEmailInput" class="mini-input" autocomplete="email" data-i18n-placeholder="cloudEmailPlaceholder" placeholder="E-posta adresiniz" required />
+              <input type="password" id="cloudPasswordInput" class="mini-input" autocomplete="current-password" minlength="6" data-i18n-placeholder="cloudPassPlaceholder" placeholder="Şifre (en az 6 karakter)" required />
+              <button type="submit" id="cloudAuthSubmitBtn" class="btn-primary cloud-submit-btn" data-i18n="cloudSubmitSignIn">Giriş Yap ve Eşitle</button>
+            </form>
+            <p id="cloudFeedbackText" class="cloud-feedback" hidden></p>
+          </div>
+
+          <!-- Bağlı Hesap Alanı (Oturum Açıksa) -->
+          <div id="cloudSignedInBox" class="cloud-signedin-box" hidden>
+            <div class="cloud-account-row">
+              <span id="cloudAccountEmail" class="cloud-account-email"></span>
+              <div class="setting-btn-group">
+                <button type="button" id="cloudSyncNowBtn" class="btn-secondary" data-i18n="cloudSyncNowBtn">Şimdi Eşitle</button>
+                <button type="button" id="cloudSignOutBtn" class="btn-secondary" data-i18n="cloudSignOutBtn">Çıkış Yap</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Otomatik Yedekleme Durumu & Manuel Yedekleme -->
         <div class="backup-setting-card">
           <div class="backup-status-row">
@@ -830,8 +876,10 @@
   <!-- Bildirim (Toast) -->
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" defer></script>
   <script src="i18n.js" defer></script>
   <script src="fx.js" defer></script>
+  <script src="sync.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
