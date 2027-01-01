@@ -1,10 +1,11 @@
-const CACHE_NAME = 'hedeftakip-v4';
+const CACHE_NAME = 'hedeftakip-v5';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './i18n.js',
   './fx.js',
+  './sync.js',
   './app.js',
   './manifest.json',
   './icon.svg'
@@ -30,6 +31,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   const isSameOrigin = url.origin === self.location.origin;
   const isFontRequest = url.hostname.includes('googleapis.com') || url.hostname.includes('gstatic.com');
+  const isPinnedCdn = url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('@supabase/supabase-js@2.121.0');
 
   if (isSameOrigin) {
     // Uygulama dosyaları için Network-First (çevrimdışıysa önbellekten dön)
@@ -47,8 +49,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (isFontRequest) {
-    // Font dosyaları için Cache-First + CORS önbellekleme
+  if (isFontRequest || isPinnedCdn) {
+    // Font ve sabit sürümlü CDN kütüphanesi için Cache-First + CORS önbellekleme
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
