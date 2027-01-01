@@ -2363,6 +2363,13 @@ button, input, select {
   flex-shrink: 0;
 }
 
+.setting-row > .btn-secondary,
+.setting-row > .btn-primary,
+.setting-btn-group > .btn-secondary {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 /* Otomatik Yedekleme Durumu + Altında Manuel Yedekleme Kartı */
 .backup-setting-card {
   display: flex;
@@ -2413,6 +2420,130 @@ button, input, select {
 .backup-status-icon.is-ok .backup-svg-err { display: none; }
 .backup-status-icon.is-error .backup-svg-ok { display: none; }
 .backup-status-icon.is-error .backup-svg-err { display: block; }
+
+/* Canlı Bulut Senkronizasyonu (Topbar & Ayarlar Kartı) */
+.cloud-sync-btn {
+  position: relative;
+  width: 38px;
+  padding: 0;
+  justify-content: center;
+}
+
+.cloud-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--bg-surface);
+  transition: background var(--transition), box-shadow var(--transition);
+}
+
+.cloud-dot.state-off { background: var(--text-muted); opacity: 0.6; }
+.cloud-dot.state-live { background: var(--color-green); box-shadow: 0 0 7px var(--color-green-glow); }
+.cloud-dot.state-syncing,
+.cloud-dot.state-connecting { background: var(--color-yellow); box-shadow: 0 0 6px var(--color-yellow-glow); }
+.cloud-dot.state-offline,
+.cloud-dot.state-error { background: var(--color-red); }
+
+.cloud-status-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.cloud-status-pill.state-live {
+  background: var(--color-green-soft);
+  color: var(--color-green);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.cloud-status-pill.state-syncing,
+.cloud-status-pill.state-connecting {
+  background: var(--color-yellow-soft);
+  color: var(--color-yellow);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.cloud-status-pill.state-offline,
+.cloud-status-pill.state-error {
+  background: var(--color-red-soft);
+  color: var(--color-red);
+  border-color: rgba(239, 68, 68, 0.38);
+}
+
+.cloud-auth-box {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cloud-mode-segment {
+  width: fit-content;
+}
+
+.cloud-auth-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.cloud-submit-btn {
+  grid-column: 1 / -1;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.cloud-feedback {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.cloud-feedback.is-error {
+  background: var(--color-red-soft);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--color-red);
+}
+
+.cloud-feedback.is-info {
+  background: var(--color-green-soft);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: var(--color-green);
+}
+
+.cloud-account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cloud-account-email {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
 
 /* Modern Anahtar (Toggle Switch) */
 .toggle-switch {
@@ -2735,15 +2866,57 @@ button, input, select {
     padding: 16px 14px 36px;
   }
 
+  .topbar {
+    gap: 8px;
+  }
+
+  .brand {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+
+  .topbar-actions {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
   .btn-label,
   .kbd-hint {
     display: none;
   }
 
   .icon-btn:not(.focus-toggle-btn) {
-    width: 38px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     justify-content: center;
+  }
+
+  .focus-toggle-btn {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 8px;
+  }
+
+  .setting-row {
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
   .tab-btn {
@@ -2782,9 +2955,14 @@ button, input, select {
   .numeric-grid,
   .note-url-grid,
   .edit-two-col,
-  .shortcuts-grid {
+  .shortcuts-grid,
+  .cloud-auth-form {
     grid-template-columns: 1fr;
     flex-direction: column;
+  }
+
+  .cloud-submit-btn {
+    width: 100%;
   }
 
   .add-submit-btn {
