@@ -12,6 +12,7 @@
     launchConfetti() {}
   };
   const I18N = window.HedefI18N;
+  const SYNC = window.HedefSync || null;
   const tr = (key, vars) => (I18N ? I18N.t(key, vars) : key);
 
   const TIMEFRAME_ORDER = ['daily', 'weekly', 'monthly', 'yearly'];
@@ -330,7 +331,7 @@
   }
 
   function parseStoredState(raw) {
-    const parsed = JSON.parse(raw);
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : (raw && typeof raw === 'object' ? raw : {});
     const defFocus = defaultFocusState();
     const defSession = defaultSessionState();
     const rawFocus = parsed.focus && typeof parsed.focus === 'object' ? parsed.focus : {};
@@ -339,6 +340,7 @@
     const validTf = new Set(TIMEFRAME_ORDER);
     return {
       version: 2,
+      updatedAt: typeof parsed.updatedAt === 'number' && Number.isFinite(parsed.updatedAt) ? parsed.updatedAt : 0,
       lang: parsed.lang === 'en' ? 'en' : 'tr',
       theme: parsed.theme === 'light' ? 'light' : 'dark',
       soundEnabled: parsed.soundEnabled !== false,
@@ -373,6 +375,7 @@
   function loadState() {
     const emptyDefault = {
       version: 2,
+      updatedAt: 0,
       lang: 'tr',
       theme: 'dark',
       soundEnabled: true,
@@ -430,7 +433,11 @@
     }
   }
 
-  function saveState() {
+  function saveState(options) {
+    const skipCloud = Boolean(options && options.skipCloud);
+    if (!skipCloud) {
+      data.updatedAt = Date.now();
+    }
     try {
       const serialized = JSON.stringify(data);
       localStorage.setItem(STORAGE_KEY, serialized);
@@ -449,6 +456,9 @@
       autoBackupState.ok = false;
     }
     renderAutoBackupStatus();
+    if (!skipCloud && SYNC) {
+      SYNC.schedulePush();
+    }
   }
 
   const ui = {
@@ -479,13 +489,18 @@
     miniCalYear: todayNoon().getFullYear(),
     miniCalMonth: todayNoon().getMonth(),
     deferredInstallPrompt: null,
-    lastAutoSaveAt: Date.now()
+    lastAutoSaveAt: Date.now(),
+    cloudAuthMode: 'signin',
+    cloudBusy: false,
+    cloudFeedback: null
   };
 
   // --- DOM Referansları ---
   const el = {
     html: document.documentElement,
     brandHomeBtn: document.getElementById('brandHomeBtn'),
+    cloudSyncBtn: document.getElementById('cloudSyncBtn'),
+    cloudTopbarDot: document.getElementById('cloudTopbarDot'),
     searchBtn: document.getElementById('searchBtn'),
     focusViewBtn: document.getElementById('focusViewBtn'),
     focusRunningDot: document.getElementById('focusRunningDot'),
@@ -587,6 +602,20 @@
 
     // Settings Modal
     settingsModal: document.getElementById('settingsModal'),
+    cloudSyncCard: document.getElementById('cloudSyncCard'),
+    cloudStatusMeta: document.getElementById('cloudStatusMeta'),
+    cloudStatusPill: document.getElementById('cloudStatusPill'),
+    cloudSignedOutBox: document.getElementById('cloudSignedOutBox'),
+    cloudModeBtns: Array.from(document.querySelectorAll('[data-cloud-mode]')),
+    cloudAuthForm: document.getElementById('cloudAuthForm'),
+    cloudEmailInput: document.getElementById('cloudEmailInput'),
+    cloudPasswordInput: document.getElementById('cloudPasswordInput'),
+    cloudAuthSubmitBtn: document.getElementById('cloudAuthSubmitBtn'),
+    cloudFeedbackText: document.getElementById('cloudFeedbackText'),
+    cloudSignedInBox: document.getElementById('cloudSignedInBox'),
+    cloudAccountEmail: document.getElementById('cloudAccountEmail'),
+    cloudSyncNowBtn: document.getElementById('cloudSyncNowBtn'),
+    cloudSignOutBtn: document.getElementById('cloudSignOutBtn'),
     langChoiceBtns: Array.from(document.querySelectorAll('[data-lang-choice]')),
     themeChoiceBtns: Array.from(document.querySelectorAll('[data-theme-choice]')),
     settingSoundToggle: document.getElementById('settingSoundToggle'),
@@ -953,6 +982,208 @@
       populateParentSelect(el.addParentSelect, ui.timeframe, el.addParentSelect.value, ui.dates[ui.timeframe]);
     }
     renderAutoBackupStatus();
+    renderCloudSyncUI();
+  }
+
+  // --- Bulut Senkronizasyonu UI & Uzak Veri Birleştirme ---
+  function mapCloudErrorKey(rawMsg) {
+    const msg = String(rawMsg || '').toLowerCase();
+    if (msg.includes('invalid login') || msg.includes('invalid credentials')) return 'cloudErrInvalidCreds';
+    if (msg.includes('email not confirmed')) return 'cloudErrNotConfirmed';
+    if (msg.includes('already registered') || msg.includes('already exists')) return 'cloudErrAlreadyExists';
+    if (msg.includes('rate limit') || msg.includes('too many')) return 'cloudErrRateLimit';
+    if (msg.includes('password') && msg.includes('6')) return 'cloudErrEmailPass';
+    return 'cloudErrGeneric';
+  }
+
+  function setCloudFeedback(kind, msgKey) {
+    ui.cloudFeedback = msgKey ? { kind, key: msgKey } : null;
+    if (!el.cloudFeedbackText) return;
+    if (!msgKey) {
+      el.cloudFeedbackText.hidden = true;
+      el.cloudFeedbackText.textContent = '';
+      el.cloudFeedbackText.classList.remove('is-error', 'is-info');
+      return;
+    }
+    el.cloudFeedbackText.hidden = false;
+    el.cloudFeedbackText.textContent = tr(msgKey);
+    el.cloudFeedbackText.classList.toggle('is-error', kind === 'error');
+    el.cloudFeedbackText.classList.toggle('is-info', kind === 'info');
+  }
+
+  function renderCloudSyncUI(statusOverride) {
+    if (!el.cloudSyncCard) return;
+    const st = statusOverride || (SYNC ? SYNC.getStatus() : {
+      available: false,
+      signedIn: false,
+      email: '',
+      state: 'unavailable',
+      lastSyncAt: null
+    });
+
+    const dotStateClass =
+      st.state === 'live' ? 'state-live' :
+      st.state === 'syncing' ? 'state-syncing' :
+      st.state === 'connecting' ? 'state-connecting' :
+      st.state === 'offline' ? 'state-offline' :
+      st.state === 'error' ? 'state-error' : 'state-off';
+
+    const pillClasses = ['state-off', 'state-live', 'state-syncing', 'state-connecting', 'state-offline', 'state-error'];
+    if (el.cloudTopbarDot) {
+      el.cloudTopbarDot.classList.remove(...pillClasses);
+      el.cloudTopbarDot.classList.add(dotStateClass);
+    }
+    if (el.cloudStatusPill) {
+      el.cloudStatusPill.classList.remove(...pillClasses);
+      el.cloudStatusPill.classList.add(dotStateClass);
+      const pillTextMap = {
+        live: tr('cloudPillLive'),
+        syncing: tr('cloudPillSyncing'),
+        connecting: tr('cloudPillConnecting'),
+        offline: tr('cloudPillOffline'),
+        error: tr('cloudPillError'),
+        signed_out: tr('cloudPillOff'),
+        unavailable: tr('cloudPillOffline')
+      };
+      el.cloudStatusPill.textContent = pillTextMap[st.state] || tr('cloudPillOff');
+    }
+
+    if (el.cloudSyncBtn) {
+      const tipSuffix = st.signedIn && st.state === 'live'
+        ? ` (${tr('cloudPillLive')})`
+        : (st.signedIn ? ` (${el.cloudStatusPill ? el.cloudStatusPill.textContent : ''})` : '');
+      el.cloudSyncBtn.title = `${tr('cloudBtnTitle')}${tipSuffix}`;
+    }
+
+    if (el.cloudSignedOutBox && el.cloudSignedInBox) {
+      el.cloudSignedOutBox.hidden = Boolean(st.signedIn);
+      el.cloudSignedInBox.hidden = !st.signedIn;
+    }
+
+    if (st.signedIn) {
+      if (el.cloudAccountEmail) el.cloudAccountEmail.textContent = st.email || '';
+      if (el.cloudStatusMeta) {
+        if (st.state === 'live') {
+          const clock = formatBackupClock(st.lastSyncAt);
+          el.cloudStatusMeta.textContent = clock
+            ? tr('cloudMetaLive', { time: clock })
+            : tr('cloudMetaLiveNoTime');
+        } else if (st.state === 'syncing') {
+          el.cloudStatusMeta.textContent = tr('cloudMetaSyncing');
+        } else if (st.state === 'connecting') {
+          el.cloudStatusMeta.textContent = tr('cloudMetaConnecting');
+        } else if (st.state === 'offline') {
+          el.cloudStatusMeta.textContent = tr('cloudMetaOffline');
+        } else {
+          el.cloudStatusMeta.textContent = tr('cloudMetaError');
+        }
+      }
+      setCloudFeedback(null, '');
+    } else {
+      if (el.cloudStatusMeta) {
+        el.cloudStatusMeta.textContent = st.available === false
+          ? tr('cloudMetaUnavailable')
+          : tr('cloudDescSignedOut');
+      }
+      el.cloudModeBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.cloudMode === ui.cloudAuthMode);
+      });
+      if (el.cloudAuthSubmitBtn) {
+        el.cloudAuthSubmitBtn.disabled = ui.cloudBusy || st.available === false;
+        el.cloudAuthSubmitBtn.textContent = ui.cloudBusy
+          ? tr('cloudBusy')
+          : (ui.cloudAuthMode === 'signup' ? tr('cloudSubmitSignUp') : tr('cloudSubmitSignIn'));
+      }
+      if (el.cloudPasswordInput) {
+        el.cloudPasswordInput.autocomplete = ui.cloudAuthMode === 'signup' ? 'new-password' : 'current-password';
+      }
+      if (ui.cloudFeedback && ui.cloudFeedback.key && el.cloudFeedbackText) {
+        el.cloudFeedbackText.textContent = tr(ui.cloudFeedback.key);
+      }
+    }
+  }
+
+  function applyNormalizedCloudState(nextState, remoteUpdatedAt) {
+    const normalized = parseStoredState(nextState);
+    if (typeof remoteUpdatedAt === 'number' && remoteUpdatedAt > normalized.updatedAt) {
+      normalized.updatedAt = remoteUpdatedAt;
+    }
+    data = normalized;
+    if (I18N) I18N.setLang(data.lang);
+    ui.completedExpanded = data.session.completedExpanded;
+    syncMidnightRollover();
+    const now = Date.now();
+    syncCountdownElapsed(now);
+    if (data.focus.countdownRunning && data.focus.countdownEndAt && data.focus.countdownEndAt <= now) {
+      data.focus.countdownRemainingSec = 0;
+      data.focus.countdownRunning = false;
+      data.focus.countdownEndAt = null;
+      data.focus.countdownLastSyncAt = null;
+    }
+    saveState({ skipCloud: true });
+    applyThemeAndSettings();
+    if (ui.activeView === 'focus') {
+      renderFocusView();
+    } else {
+      renderTracker();
+    }
+    if (!el.heatmapModal.hidden) renderHeatmap();
+    if (ui.miniCalOpen) renderMiniCalendar();
+    updateFocusTopbarIndicator();
+  }
+
+  function mergeInitialCloudState(remotePayload, remoteUpdatedAt) {
+    const remote = parseStoredState(remotePayload);
+    const localHasWork = (data.focus.dailyWork.accumulatedMs > 0) || Object.keys(data.focus.workHistory || {}).length > 0;
+    const localHasData = data.tasks.length > 0 || localHasWork;
+
+    if (!localHasData) {
+      applyNormalizedCloudState(remote, remoteUpdatedAt);
+      return { shouldPush: false };
+    }
+
+    // Her iki tarafta da veri varsa görevleri ve çalışma geçmişini güvenli birleştir
+    const remoteById = new Map(remote.tasks.map((t) => [t.id, t]));
+    const mergedTasks = remote.tasks.slice();
+    let addedLocalOnly = false;
+    data.tasks.forEach((lt) => {
+      if (!remoteById.has(lt.id)) {
+        mergedTasks.push(lt);
+        addedLocalOnly = true;
+      }
+    });
+
+    const mergedHistory = { ...(remote.focus.workHistory || {}) };
+    let addedHistory = false;
+    Object.keys(data.focus.workHistory || {}).forEach((k) => {
+      const localVal = Number(data.focus.workHistory[k]) || 0;
+      const remoteVal = Number(mergedHistory[k]) || 0;
+      if (localVal > remoteVal) {
+        mergedHistory[k] = localVal;
+        addedHistory = true;
+      }
+    });
+
+    const mergedDaily = { ...remote.focus.dailyWork };
+    if (data.focus.dailyWork.dateKey === mergedDaily.dateKey &&
+        data.focus.dailyWork.accumulatedMs > mergedDaily.accumulatedMs) {
+      mergedDaily.accumulatedMs = data.focus.dailyWork.accumulatedMs;
+      addedHistory = true;
+    }
+
+    const merged = {
+      ...remote,
+      tasks: mergedTasks,
+      focus: {
+        ...remote.focus,
+        dailyWork: mergedDaily,
+        workHistory: mergedHistory
+      },
+      updatedAt: Math.max(Date.now(), remoteUpdatedAt || 0)
+    };
+
+    applyNormalizedCloudState(merged, merged.updatedAt);
+    return { shouldPush: addedLocalOnly || addedHistory };
   }
 
   // --- Görünüm Geçişi (Takip <-> Odak) ---
@@ -2519,7 +2750,7 @@
     return false;
   }
 
-  function flushFocusClocksAndSave() {
+  function flushFocusClocksAndSave(pushToCloud) {
     const now = Date.now();
     syncMidnightRollover();
     syncCountdownElapsed(now);
@@ -2529,7 +2760,7 @@
       dw.runningSince = now;
     }
     ui.lastAutoSaveAt = now;
-    saveState();
+    saveState({ skipCloud: !pushToCloud });
   }
 
   function getTodayWorkTotalMs() {
@@ -2833,7 +3064,7 @@
     }
 
     if ((f.countdownRunning || f.dailyWork.runningSince) && now - ui.lastAutoSaveAt >= 5000) {
-      flushFocusClocksAndSave();
+      flushFocusClocksAndSave(false);
     }
 
     updateFocusTopbarIndicator();
@@ -3062,6 +3293,79 @@
     applyThemeAndSettings();
     el.settingsModal.hidden = false;
   });
+
+  if (el.cloudSyncBtn) {
+    el.cloudSyncBtn.addEventListener('click', () => {
+      applyThemeAndSettings();
+      el.settingsModal.hidden = false;
+      if (el.cloudSyncCard && typeof el.cloudSyncCard.scrollIntoView === 'function') {
+        el.cloudSyncCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  }
+
+  el.cloudModeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ui.cloudAuthMode = btn.dataset.cloudMode === 'signup' ? 'signup' : 'signin';
+      setCloudFeedback(null, '');
+      renderCloudSyncUI();
+    });
+  });
+
+  if (el.cloudAuthForm) {
+    el.cloudAuthForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!SYNC || ui.cloudBusy) return;
+      const email = (el.cloudEmailInput.value || '').trim();
+      const password = el.cloudPasswordInput.value || '';
+      if (!email || !email.includes('@') || password.length < 6) {
+        setCloudFeedback('error', 'cloudErrEmailPass');
+        return;
+      }
+
+      ui.cloudBusy = true;
+      setCloudFeedback(null, '');
+      renderCloudSyncUI();
+
+      const res = ui.cloudAuthMode === 'signup'
+        ? await SYNC.signUp(email, password)
+        : await SYNC.signIn(email, password);
+
+      ui.cloudBusy = false;
+
+      if (!res || !res.ok) {
+        setCloudFeedback('error', mapCloudErrorKey(res && res.error));
+        renderCloudSyncUI();
+        return;
+      }
+
+      el.cloudPasswordInput.value = '';
+      if (res.needsConfirmation) {
+        setCloudFeedback('info', 'cloudNeedConfirm');
+      } else {
+        FX.play('add');
+        showToast(tr('toastCloudSignedIn'));
+      }
+      renderCloudSyncUI();
+    });
+  }
+
+  if (el.cloudSyncNowBtn) {
+    el.cloudSyncNowBtn.addEventListener('click', async () => {
+      if (!SYNC) return;
+      const ok = await SYNC.syncNow();
+      if (ok) showToast(tr('toastCloudSynced'));
+    });
+  }
+
+  if (el.cloudSignOutBtn) {
+    el.cloudSignOutBtn.addEventListener('click', async () => {
+      if (!SYNC) return;
+      await SYNC.signOut();
+      showToast(tr('toastCloudSignedOut'));
+      renderCloudSyncUI();
+    });
+  }
 
   // Ayarlar: Dil, Tema & Anahtarlar
   el.langChoiceBtns.forEach((btn) => {
@@ -3445,13 +3749,13 @@
   setInterval(renderFocusTickOnly, 250);
   window.addEventListener('pagehide', () => {
     if (data.focus.countdownRunning || data.focus.dailyWork.runningSince) {
-      flushFocusClocksAndSave();
+      flushFocusClocksAndSave(true);
     }
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (data.focus.countdownRunning || data.focus.dailyWork.runningSince) {
-        flushFocusClocksAndSave();
+        flushFocusClocksAndSave(true);
       }
     } else {
       if (syncMidnightRollover()) {
@@ -3471,7 +3775,22 @@
     data.focus.countdownEndAt = null;
     data.focus.countdownLastSyncAt = null;
   }
-  saveState();
+  saveState({ skipCloud: true });
   setActiveView(ui.activeView, true);
   updateFocusTopbarIndicator();
+
+  if (SYNC) {
+    SYNC.init({
+      getState: () => data,
+      applyRemoteState: (remotePayload, remoteUpdatedAt) => {
+        applyNormalizedCloudState(remotePayload, remoteUpdatedAt);
+      },
+      mergeInitialState: (remotePayload, remoteUpdatedAt) => {
+        return mergeInitialCloudState(remotePayload, remoteUpdatedAt);
+      },
+      onStatusChange: (nextStatus) => {
+        renderCloudSyncUI(nextStatus);
+      }
+    });
+  }
 })();
