@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark" data-sound="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#04060a" />
+  <title>HedefTakip — Günlük, Haftalık, Aylık &amp; Yıllık Hedef Sistemi</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Başlık -->
+    <header class="topbar">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0" data-i18n-title="brandHomeTitle" title="Hedef Takibi ana ekranı">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-opacity="0.18" stroke-width="3.5" />
+            <circle cx="16" cy="16" r="12" stroke="url(#brandGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="56 76" transform="rotate(-90 16 16)" />
+            <path d="M11.5 16.5L14.5 19.5L21 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <defs>
+              <linearGradient id="brandGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#22c55e" />
+                <stop offset="1" stop-color="#38bdf8" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title" data-i18n="brandTitle">HedefTakip</h1>
+          <p class="brand-subtitle" data-i18n="brandSubtitle">Kişisel Hedef &amp; İlerleme Sistemi</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Hızlı Arama -->
+        <button type="button" id="searchBtn" class="icon-btn" data-i18n-title="searchBtnTitle" title="Hedeflerde ara (Ctrl+K)" aria-label="Hedeflerde ara">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <span class="btn-label" data-i18n="searchBtn">Ara</span>
+          <kbd class="kbd-hint">Ctrl+K</kbd>
+        </button>
+
+        <!-- Odak & Çalışma Süresi (Ayarların Solunda Saat Simgesi) -->
+        <button type="button" id="focusViewBtn" class="icon-btn focus-toggle-btn" data-i18n-title="focusBtnTitle" title="Odak Zamanlayıcısı &amp; Günlük Çalışma Sayacı (F)" aria-label="Odak Zamanlayıcısı ve Günlük Çalışma Sayacı" aria-pressed="false">
+          <span id="focusRunningDot" class="running-dot" hidden></span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15.5 14" />
+          </svg>
+          <span id="focusNavMiniTime" class="mini-timer-badge" hidden>00:00</span>
+        </button>
+
+        <!-- Ayarlar (En Sağ Üstte) -->
+        <button type="button" id="settingsBtn" class="icon-btn icon-only" data-i18n-title="settingsBtnTitle" title="Ayarlar" aria-label="Ayarlar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+
+        <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+      </div>
+    </header>
+
+    <!-- ===================================================
+         GÖRÜNÜM 1: HEDEF TAKİP SİSTEMİ
+         =================================================== -->
+    <div id="trackerView">
+      <!-- Zaman Dilimi Sekmeleri -->
+      <nav class="timeframe-tabs" role="tablist" aria-label="Zaman dilimi seçimi">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-timeframe="daily" data-i18n="tf_daily">Günlük</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-timeframe="weekly" data-i18n="tf_weekly">Haftalık</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-timeframe="monthly" data-i18n="tf_monthly">Aylık</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-timeframe="yearly" data-i18n="tf_yearly">Yıllık</button>
+      </nav>
+
+      <!-- Dönem Gezgini -->
+      <section class="period-nav" aria-label="Dönem gezgini">
+        <button type="button" id="prevPeriodBtn" class="nav-arrow-btn" data-i18n-title="prevPeriodTitle" aria-label="Önceki dönem" title="Önceki dönem (Sol Ok)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+
+        <div class="period-center">
+          <div class="period-title-wrap">
+            <h2 id="periodLabel" class="period-label">1 Ocak 2027, Cuma</h2>
+            <button type="button" id="quickDateBtn" class="quick-date-btn" aria-haspopup="dialog" aria-expanded="false" data-i18n-title="quickDateTitle" title="Takvimden tarih seç" aria-label="Takvimden tarih seç">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </button>
+          </div>
+          <div class="period-meta-row">
+            <span id="periodSubLabel" class="period-sublabel">Bugün</span>
+            <button type="button" id="goTodayBtn" class="today-pill" hidden>Bugüne Dön</button>
+          </div>
+        </div>
+
+        <button type="button" id="nextPeriodBtn" class="nav-arrow-btn" data-i18n-title="nextPeriodTitle" aria-label="Sonraki dönem" title="Sonraki dönem (Sağ Ok)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+
+        <!-- Özel Temalı Renkli Mini Takvim Açılır Penceresi -->
+        <div id="miniCalPopover" class="mini-cal-popover" hidden role="dialog" aria-label="Mini Calendar">
+          <div class="mini-cal-header">
+            <button type="button" id="miniCalPrevBtn" class="nav-arrow-btn small-arrow" data-i18n-title="prevMonthAria" aria-label="Önceki">&lsaquo;</button>
+            <strong id="miniCalMonthLabel" class="mini-cal-month">Ocak 2027</strong>
+            <button type="button" id="miniCalNextBtn" class="nav-arrow-btn small-arrow" data-i18n-title="nextMonthAria" aria-label="Sonraki">&rsaquo;</button>
+          </div>
+
+          <div class="mini-cal-weekdays" aria-hidden="true">
+            <span>Pzt</span>
+            <span>Sal</span>
+            <span>Çar</span>
+            <span>Per</span>
+            <span>Cum</span>
+            <span>Cmt</span>
+            <span>Paz</span>
+          </div>
+
+          <div id="miniCalGrid" class="mini-cal-grid" role="grid"></div>
+
+          <div class="mini-cal-footer">
+            <span id="miniCalHint" class="mini-cal-hint" data-i18n="mcJumpDay">Bir güne tıklayarak atlayın</span>
+            <button type="button" id="miniCalTodayBtn" class="today-pill" data-i18n="mcGoToday">Bugüne Git</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ana İçerik -->
+      <main class="main-grid">
+        <!-- Sol: Daire Grafiği Kartı -->
+        <aside class="card chart-card" aria-label="Progress Chart">
+          <div class="chart-header">
+            <span id="chartTimeframeBadge" class="timeframe-badge">Günlük İlerleme</span>
+            <span id="statusBadge" class="status-badge state-empty">Görev Yok</span>
+          </div>
+
+          <div class="donut-container" id="donutContainer">
+            <svg class="donut-svg" viewBox="0 0 220 220" role="img" aria-labelledby="donutAriaLabel">
+              <title id="donutAriaLabel">Görev tamamlanma yüzdesi: %0</title>
+              <circle class="donut-track" cx="110" cy="110" r="88" />
+              <circle id="donutProgress" class="donut-progress state-empty" cx="110" cy="110" r="88" />
+            </svg>
+            <div class="donut-center">
+              <span id="donutPercent" class="donut-percent state-empty">%0</span>
+              <span id="donutFraction" class="donut-fraction">Henüz görev yok</span>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <span id="statTotal" class="stat-value">0</span>
+              <span class="stat-label" data-i18n="statTotal">Toplam</span>
+            </div>
+            <div class="stat-box">
+              <span id="statDone" class="stat-value">0</span>
+              <span class="stat-label" data-i18n="statDone">Tamamlanan</span>
+            </div>
+            <div class="stat-box">
+              <span id="statRemaining" class="stat-value">0</span>
+              <span class="stat-label" data-i18n="statRemaining">Kalan</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Sağ: Görev Ekleme ve Liste Kartı -->
+        <section class="card tasks-card" aria-label="Goal List">
+          <!-- Görev Ekleme Formu -->
+          <form id="addTaskForm" class="add-form" autocomplete="off" novalidate>
+            <div class="input-row">
+              <input
+                type="text"
+                id="taskTitleInput"
+                class="task-input"
+                placeholder="Yeni günlük hedef ekle..."
+                maxlength="180"
+                required
+              />
+              <button type="submit" class="add-submit-btn">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span data-i18n="addBtn">Ekle</span>
+              </button>
+            </div>
+
+            <div class="form-options">
+              <div class="option-group">
+                <label for="taskCategorySelect" class="sr-only" data-i18n="categoryLabel">Kategori</label>
+                <select id="taskCategorySelect" class="category-select" data-i18n-title="categoryLabel" title="Kategori">
+                  <option value="genel" data-i18n="catPrefixSelect">Kategori: Genel</option>
+                  <option value="is" data-i18n="cat_is">İş / Okul</option>
+                  <option value="saglik" data-i18n="cat_saglik">Sağlık</option>
+                  <option value="kisisel" data-i18n="cat_kisisel">Kişisel Gelişim</option>
+                  <option value="finans" data-i18n="cat_finans">Finans</option>
+                </select>
+              </div>
+
+              <div class="option-group-right">
+                <button type="button" id="recurringToggleBtn" class="recurring-toggle" aria-pressed="false" data-i18n-title="repeatBtnTitle" title="Tekrarlama ayarını aç">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="17 1 21 5 17 9" />
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                    <polyline points="7 23 3 19 7 15" />
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                  </svg>
+                  <span id="recurringToggleLabel">Tekrarla: Her gün</span>
+                </button>
+
+                <button type="button" id="extraOptionsToggleBtn" class="recurring-toggle" aria-pressed="false" data-i18n-title="detailsBtnTitle" title="Sayısal hedef, not, bağlantı veya üst hedef ekle">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="21" x2="4" y2="14" />
+                    <line x1="4" y1="10" x2="4" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="12" />
+                    <line x1="12" y1="8" x2="12" y2="3" />
+                    <line x1="20" y1="21" x2="20" y2="16" />
+                    <line x1="20" y1="12" x2="20" y2="3" />
+                    <line x1="1" y1="14" x2="7" y2="14" />
+                    <line x1="9" y1="8" x2="15" y2="8" />
+                    <line x1="17" y1="16" x2="23" y2="16" />
+                  </svg>
+                  <span data-i18n="detailsBtn">Detay</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Gelişmiş Tekrar Kuralı Paneli -->
+            <div id="addRecurrencePanel" class="sub-panel" hidden>
+              <div class="sub-panel-row">
+                <label for="addRecurrenceRule" class="mini-label" data-i18n="repeatRuleLabel">Tekrar Kuralı</label>
+                <select id="addRecurrenceRule" class="category-select compact-select"></select>
+              </div>
+              <div id="addCustomDaysRow" class="weekday-picker" hidden aria-label="Repeat days">
+                <button type="button" class="day-chip active" data-day="1">Pzt</button>
+                <button type="button" class="day-chip" data-day="2">Sal</button>
+                <button type="button" class="day-chip active" data-day="3">Çar</button>
+                <button type="button" class="day-chip" data-day="4">Per</button>
+                <button type="button" class="day-chip active" data-day="5">Cum</button>
+                <button type="button" class="day-chip" data-day="6">Cmt</button>
+                <button type="button" class="day-chip" data-day="0">Paz</button>
+              </div>
+            </div>
+
+            <!-- Ek Detay Paneli -->
+            <div id="addExtraPanel" class="sub-panel" hidden>
+              <div class="sub-panel-row">
+                <span class="mini-label" data-i18n="goalTypeLabel">Hedef Tipi</span>
+                <div class="mini-segment" role="group">
+                  <button type="button" class="mini-seg-btn active" data-add-type="standard" data-i18n="typeStandard">Standart</button>
+                  <button type="button" class="mini-seg-btn" data-add-type="numeric" data-i18n="typeNumericAdd">Sayısal (Artır/Azalt)</button>
+                </div>
+              </div>
+
+              <div id="addNumericFields" class="numeric-grid" hidden>
+                <div class="mini-field">
+                  <label for="addTargetInput" class="mini-label" data-i18n="targetNumLabel">Hedef Sayı</label>
+                  <input type="number" id="addTargetInput" class="mini-input" min="0.1" step="any" value="8" placeholder="8" />
+                </div>
+                <div class="mini-field">
+                  <label for="addStepInput" class="mini-label" data-i18n="stepNumLabel">Artış / Azalış Adımı</label>
+                  <input type="number" id="addStepInput" class="mini-input" min="0.1" step="any" value="1" placeholder="1" />
+                </div>
+                <div class="mini-field">
+                  <label for="addUnitInput" class="mini-label" data-i18n="unitOptLabel">Birim (Opsiyonel)</label>
+                  <input type="text" id="addUnitInput" class="mini-input" maxlength="16" data-i18n-placeholder="unitPlaceholder" placeholder="bardak, sayfa, L" />
+                </div>
+              </div>
+
+              <div id="addParentField" class="sub-panel-row" hidden>
+                <label for="addParentSelect" class="mini-label" data-i18n="parentLinkLabel">Üst Hedefe Bağla</label>
+                <select id="addParentSelect" class="category-select compact-select">
+                  <option value="">Bağlantı yok</option>
+                </select>
+              </div>
+
+              <div class="note-url-grid">
+                <div class="mini-field">
+                  <div class="label-counter-row">
+                    <label for="addNoteInput" class="mini-label" data-i18n="shortNoteOptLabel">Kısa Not (Opsiyonel)</label>
+                    <span id="addNoteCounter" class="char-counter">0/140</span>
+                  </div>
+                  <input type="text" id="addNoteInput" class="mini-input" maxlength="140" data-i18n-placeholder="shortNotePlaceholder" placeholder="Kısa hatırlatma notu..." />
+                </div>
+                <div class="mini-field">
+                  <label for="addUrlInput" class="mini-label" data-i18n="urlOptLabel">Bağlantı / URL (Opsiyonel)</label>
+                  <input type="text" inputmode="url" id="addUrlInput" class="mini-input" maxlength="300" placeholder="https://..." />
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- Filtreleme Çubuğu -->
+          <div id="filterBar" class="filter-bar" hidden>
+            <div class="status-filters" role="group">
+              <button type="button" class="filter-pill active" data-filter-status="all" data-i18n="filterAll">Tümü</button>
+              <button type="button" class="filter-pill" data-filter-status="active" data-i18n="filterActive">Yapılacak</button>
+              <button type="button" class="filter-pill" data-filter-status="completed" data-i18n="filterCompleted">Tamamlanan</button>
+            </div>
+
+            <select id="filterCategorySelect" class="filter-category-select">
+              <option value="all" data-i18n="catAll">Tüm Kategoriler</option>
+              <option value="genel" data-i18n="cat_genel">Genel</option>
+              <option value="is" data-i18n="cat_is">İş / Okul</option>
+              <option value="saglik" data-i18n="cat_saglik">Sağlık</option>
+              <option value="kisisel" data-i18n="cat_kisisel">Kişisel Gelişim</option>
+              <option value="finans" data-i18n="cat_finans">Finans</option>
+            </select>
+          </div>
+
+          <!-- Aktif Görev Listesi -->
+          <ul id="taskList" class="task-list" aria-live="polite"></ul>
+
+          <!-- Tamamlananlar (Daraltılabilir Alt Grup) -->
+          <div id="completedSection" class="completed-section" hidden>
+            <button type="button" id="completedToggleBtn" class="completed-toggle-btn" aria-expanded="true">
+              <svg class="chevron-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+              <span id="completedSectionLabel">Tamamlananlar (0)</span>
+            </button>
+            <ul id="completedTaskList" class="task-list completed-list"></ul>
+          </div>
+
+          <!-- Boş Durum -->
+          <div id="emptyState" class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="24" cy="24" r="18" stroke-dasharray="4 4" opacity="0.5" />
+                <path d="M17 24.5L22 29.5L32 19.5" />
+              </svg>
+            </div>
+            <p id="emptyStateTitle" class="empty-title">Bu dönem için henüz hedef yok</p>
+            <p id="emptyStateDesc" class="empty-desc">Yukarıdaki alandan yeni bir hedef ekleyin, tamamladıkça kutucuğa tik atın.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ===================================================
+         GÖRÜNÜM 2: ODAK & ÇALIŞMA SÜRESİ MERKEZİ
+         =================================================== -->
+    <section id="focusView" class="focus-view" hidden aria-label="Focus and Work Time">
+      <div class="focus-topbar-row">
+        <div>
+          <h2 class="focus-heading" data-i18n="focusHeading">Odak &amp; Çalışma Süresi</h2>
+          <p class="focus-subheading" data-i18n="focusSubheading">Özel geri sayım zamanlayıcısı ve gece yarısında sıfırlanan günlük çalışma sayacı</p>
+        </div>
+        <button type="button" id="backToTrackerBtn" class="btn-secondary back-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+          <span data-i18n="backToTracker">Hedef Takibine Dön</span>
+        </button>
+      </div>
+
+      <!-- Mod Sekmeleri -->
+      <nav class="timeframe-tabs focus-mode-tabs" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-focus-mode="countdown" data-i18n="focusTabCountdown">Zamanlayıcı (Geri Sayım)</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-focus-mode="stopwatch" data-i18n="focusTabStopwatch">Günlük Çalışma Sayacı</button>
+      </nav>
+
+      <!-- Mod 1: Özel Geri Sayım Zamanlayıcısı -->
+      <div id="countdownPane" class="focus-grid">
+        <div class="card focus-ring-card">
+          <div class="chart-header">
+            <span class="timeframe-badge" data-i18n="focusTimerBadge">Odak Zamanlayıcısı</span>
+            <span id="countdownStatusBadge" class="status-badge state-empty">Hazır</span>
+          </div>
+
+          <div class="donut-container focus-donut-container">
+            <svg class="donut-svg" viewBox="0 0 220 220">
+              <circle class="donut-track" cx="110" cy="110" r="88" />
+              <circle id="countdownRing" class="donut-progress focus-ring-stroke" cx="110" cy="110" r="88" />
+            </svg>
+            <div class="donut-center">
+              <span id="countdownDisplay" class="timer-readout">25:00</span>
+              <span id="countdownSubText" class="donut-fraction">Kalan süre</span>
+            </div>
+          </div>
+
+          <div class="focus-controls">
+            <button type="button" id="countdownStartPauseBtn" class="btn-primary focus-main-btn">Başlat</button>
+            <button type="button" id="countdownResetBtn" class="btn-secondary" data-i18n="btnReset">Sıfırla</button>
+          </div>
+          <div id="linkedTaskActionRow" class="linked-task-action-row" hidden>
+            <button type="button" id="completeLinkedTaskBtn" class="skip-rest-btn linked-complete-btn">Bağlı Hedefi Tamamla</button>
+          </div>
+        </div>
+
+        <div class="card focus-config-card">
+          <h3 class="card-section-title" data-i18n="durationSetupTitle">Süre Ayarı</h3>
+          <p class="card-section-desc" data-i18n="durationSetupDesc">İstediğiniz süreyi saat, dakika ve saniye olarak belirleyebilir veya hazır sürelerden seçebilirsiniz.</p>
+
+          <div class="preset-pills" role="group">
+            <button type="button" class="preset-btn" data-preset-min="10">10 dk</button>
+            <button type="button" class="preset-btn active" data-preset-min="25">25 dk</button>
+            <button type="button" class="preset-btn" data-preset-min="45">45 dk</button>
+            <button type="button" class="preset-btn" data-preset-min="60">60 dk</button>
+            <button type="button" class="preset-btn" data-preset-min="90">90 dk</button>
+          </div>
+
+          <div class="duration-inputs-row">
+            <div class="mini-field">
+              <label for="cdHoursInput" class="mini-label" data-i18n="hoursLabel">Saat</label>
+              <input type="number" id="cdHoursInput" class="mini-input center-text" min="0" max="12" value="0" />
+            </div>
+            <span class="time-colon">:</span>
+            <div class="mini-field">
+              <label for="cdMinutesInput" class="mini-label" data-i18n="minutesLabel">Dakika</label>
+              <input type="number" id="cdMinutesInput" class="mini-input center-text" min="0" max="59" value="25" />
+            </div>
+            <span class="time-colon">:</span>
+            <div class="mini-field">
+              <label for="cdSecondsInput" class="mini-label" data-i18n="secondsLabel">Saniye</label>
+              <input type="number" id="cdSecondsInput" class="mini-input center-text" min="0" max="59" value="0" />
+            </div>
+            <button type="button" id="applyDurationBtn" class="btn-secondary apply-dur-btn" data-i18n="applyBtn">Uygula</button>
+          </div>
+
+          <div class="focus-divider"></div>
+
+          <div class="mini-field">
+            <label for="focusTaskSelect" class="mini-label" data-i18n="activeDailyGoalLabel">Üzerinde Çalışılan Günlük Hedef (Opsiyonel)</label>
+            <select id="focusTaskSelect" class="category-select full-width">
+              <option value="">Bağlı hedef yok</option>
+            </select>
+          </div>
+
+          <div class="today-work-banner">
+            <div>
+              <span class="mini-label" data-i18n="todayTotalWorkLabel">Bugünkü Toplam Çalışma Süreniz</span>
+              <strong id="countdownTodayTotal" class="today-total-inline">00:00:00</strong>
+            </div>
+            <span class="midnight-tag" data-i18n="resetsAtMidnight">00:00'da sıfırlanır</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mod 2: Günlük Toplam Çalışma Sayacı -->
+      <div id="stopwatchPane" class="focus-grid stopwatch-grid" hidden>
+        <div class="card focus-ring-card">
+          <div class="chart-header">
+            <span id="stopwatchDateLabel" class="timeframe-badge">Bugün</span>
+            <span id="stopwatchStatusBadge" class="status-badge state-empty">Duraklatıldı</span>
+          </div>
+
+          <div class="donut-container focus-donut-container">
+            <svg class="donut-svg" viewBox="0 0 220 220">
+              <circle class="donut-track" cx="110" cy="110" r="88" />
+              <circle id="stopwatchRing" class="donut-progress state-green" cx="110" cy="110" r="88" />
+            </svg>
+            <div class="donut-center">
+              <span id="stopwatchDisplay" class="timer-readout timer-hms">00:00:00</span>
+              <span class="donut-fraction" data-i18n="swTotalTodaySub">Bugün toplam çalışma</span>
+            </div>
+          </div>
+
+          <div class="focus-controls">
+            <button type="button" id="stopwatchStartPauseBtn" class="btn-primary focus-main-btn">Çalışmayı Başlat</button>
+            <button type="button" id="stopwatchResetBtn" class="btn-secondary" data-i18n="swResetTodayBtn">Bugünü Sıfırla</button>
+          </div>
+        </div>
+
+        <div class="card focus-config-card focus-history-card">
+          <h4 class="history-title" data-i18n="last7DaysTitle">Son 7 Gün Çalışma Geçmişi</h4>
+          <div id="workHistoryBars" class="work-history-bars"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================
+       MODAL 1: AYARLAR
+       =================================================== -->
+  <div id="settingsModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle" class="modal-title" data-i18n="settingsTitle">Ayarlar</h3>
+        <button type="button" class="modal-close" data-close-modal="settingsModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="settings-body">
+        <!-- Dil Seçimi (Türkçe / English) -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong data-i18n="setLangTitle">Dil / Language</strong>
+            <span data-i18n="setLangDesc">Uygulama arayüz dilini seçin</span>
+          </div>
+          <div class="mini-segment" role="group" aria-label="Language selection">
+            <button type="button" class="mini-seg-btn active" data-lang-choice="tr">Türkçe</button>
+            <button type="button" class="mini-seg-btn" data-lang-choice="en">English</button>
+          </div>
+        </div>
+
+        <!-- Tema -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong data-i18n="setThemeTitle">Görünüm Teması</strong>
+            <span data-i18n="setThemeDesc">Derin Koyu veya ferah Açık tema seçin</span>
+          </div>
+          <div class="mini-segment" role="group" aria-label="Theme selection">
+            <button type="button" class="mini-seg-btn" data-theme-choice="dark" data-i18n="themeDark">Koyu</button>
+            <button type="button" class="mini-seg-btn" data-theme-choice="light" data-i18n="themeLight">Açık</button>
+          </div>
+        </div>
+
+        <!-- Sesler -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong data-i18n="setSoundTitle">Tıklama &amp; Tamamlama Sesleri</strong>
+            <span data-i18n="setSoundDesc">Buton tıklama, görev tamamlama ve %100 kutlama sesleri</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="settingSoundToggle" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Üst Hedefe Bağlama (#3) -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong data-i18n="setParentTitle">Üst Hedefe Bağlama</strong>
+            <span data-i18n="setParentDesc">Günlük/haftalık/aylık hedefleri daha büyük dönem hedeflerine bağlayın</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="settingParentLinkToggle" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Tamamlananları Alta Ayır (#11) -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong data-i18n="setGroupDoneTitle">Tamamlananları Alta Ayır</strong>
+            <span data-i18n="setGroupDoneDesc">Biten görevleri daraltılabilir ayrı bir alt grupta topla</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="settingGroupCompletedToggle" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Takvim Isı Haritası (#7) -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong data-i18n="setHeatmapTitle">Takvim Isı Haritası (Heatmap)</strong>
+            <span data-i18n="setHeatmapDesc">Yıl boyunca günlük tamamlanma performansınızı renk haritasında görün</span>
+          </div>
+          <button type="button" id="openHeatmapBtn" class="btn-secondary" data-i18n="openHeatmapBtn">Haritayı Aç</button>
+        </div>
+
+        <!-- Otomatik Yedekleme Durumu & Manuel Yedekleme -->
+        <div class="backup-setting-card">
+          <div class="backup-status-row">
+            <div class="setting-info">
+              <strong id="autoBackupTitle">Otomatik Yedekleme: Başarılı</strong>
+              <span id="autoBackupMeta">Görevler, zamanlayıcı ve görünüm durumunuz otomatik kaydediliyor</span>
+            </div>
+            <div id="autoBackupBadge" class="backup-status-icon is-ok" role="status" aria-label="Otomatik yedekleme başarılı" title="Otomatik yedekleme başarılı">
+              <svg class="backup-svg-ok" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <svg class="backup-svg-err" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="backup-divider"></div>
+
+          <div class="backup-manual-row">
+            <div class="setting-info">
+              <strong data-i18n="manualBackupTitle">Manuel Yedekleme (JSON)</strong>
+              <span data-i18n="manualBackupDesc">Tüm hedeflerinizi ve çalışma geçmişinizi dosya olarak dışa veya içe aktarın</span>
+            </div>
+            <div class="setting-btn-group">
+              <button type="button" id="exportBtn" class="btn-secondary" data-i18n="manualExportBtn">Manuel Yedekle</button>
+              <button type="button" id="importBtn" class="btn-secondary" data-i18n="manualImportBtn">Yükle</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PWA Kurulum (Varsa) -->
+        <div id="pwaInstallRow" class="setting-row" hidden>
+          <div class="setting-info">
+            <strong data-i18n="pwaInstallTitle">Uygulama Olarak Kur (PWA)</strong>
+            <span data-i18n="pwaInstallDesc">Çevrimdışı erişim için cihazınıza uygulama kısayolu ekleyin</span>
+          </div>
+          <button type="button" id="pwaInstallBtn" class="btn-primary" data-i18n="pwaInstallBtn">Kur</button>
+        </div>
+
+        <!-- Klavye Kısayolları -->
+        <div class="shortcuts-box">
+          <span class="mini-label" data-i18n="shortcutsLabel">Klavye Kısayolları</span>
+          <div class="shortcuts-grid">
+            <span><kbd>1</kbd>–<kbd>4</kbd> <em data-i18n="scTimeframe">Zaman dilimi</em></span>
+            <span><kbd>←</kbd> <kbd>→</kbd> <em data-i18n="scPrevNext">Önceki / Sonraki</em></span>
+            <span><kbd>T</kbd> <em data-i18n="scToday">Bugüne dön</em></span>
+            <span><kbd>N</kbd> <em data-i18n="scNewGoal">Yeni hedef</em></span>
+            <span><kbd>F</kbd> <em data-i18n="scFocus">Odak / Sayaç</em></span>
+            <span><kbd>Ctrl+K</kbd> <em data-i18n="scSearch">Hızlı arama</em></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================
+       MODAL 2: TAKVİM ISI HARİTASI (HEATMAP)
+       =================================================== -->
+  <div id="heatmapModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="heatmapModalTitle">
+    <div class="modal-box modal-box-xl">
+      <div class="modal-header">
+        <div>
+          <h3 id="heatmapModalTitle" class="modal-title" data-i18n="hmTitle">Takvim Isı Haritası</h3>
+          <p class="modal-sub" data-i18n="hmSub">Günlük hedeflerinizin yıl boyu tamamlanma yoğunluğu (bir güne tıklayarak o güne gidebilirsiniz)</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="heatmapModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="heatmap-toolbar">
+        <div class="heatmap-year-nav">
+          <button type="button" id="hmPrevYearBtn" class="nav-arrow-btn small-arrow" data-i18n-title="prevMonthAria" aria-label="Previous">&lsaquo;</button>
+          <strong id="hmYearLabel" class="hm-year-label">2027</strong>
+          <button type="button" id="hmNextYearBtn" class="nav-arrow-btn small-arrow" data-i18n-title="nextMonthAria" aria-label="Next">&rsaquo;</button>
+        </div>
+
+        <div class="heatmap-stats-pills">
+          <span id="hmActiveDaysPill" class="hm-stat-pill">Aktif Gün: 0</span>
+          <span id="hmPerfectDaysPill" class="hm-stat-pill">%100 Gün: 0</span>
+          <span id="hmBestStreakPill" class="hm-stat-pill">En İyi Seri: 0 gün</span>
+        </div>
+      </div>
+
+      <div class="heatmap-scroll">
+        <div id="heatmapMonthsRow" class="heatmap-months"></div>
+        <div class="heatmap-grid-wrap">
+          <div id="heatmapWeekdaysCol" class="heatmap-weekdays" aria-hidden="true">
+            <span>Pzt</span>
+            <span></span>
+            <span>Çar</span>
+            <span></span>
+            <span>Cum</span>
+            <span></span>
+            <span>Paz</span>
+          </div>
+          <div id="heatmapGrid" class="heatmap-grid" role="grid"></div>
+        </div>
+      </div>
+
+      <div class="heatmap-footer">
+        <span id="hmHoverInfo" class="hm-hover-info" data-i18n="hmHoverDefault">Detay için bir günün üzerine gelin veya tıklayın</span>
+        <div class="hm-legend">
+          <span data-i18n="hmEmptyLegend">Boş</span>
+          <span class="hm-cell lvl-empty"></span>
+          <span class="hm-cell lvl-red"></span>
+          <span class="hm-cell lvl-yellow"></span>
+          <span class="hm-cell lvl-green"></span>
+          <span class="hm-cell lvl-perfect"></span>
+          <span>100%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================
+       MODAL 3: HIZLI ARAMA (Ctrl+K)
+       =================================================== -->
+  <div id="searchModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-header">
+        <h3 id="searchModalTitle" class="modal-title" data-i18n="searchModalTitle">Hedeflerde Ara</h3>
+        <button type="button" class="modal-close" data-close-modal="searchModal" aria-label="Close">&times;</button>
+      </div>
+      <input type="search" id="searchInput" class="task-input search-modal-input" data-i18n-placeholder="searchPlaceholder" placeholder="Başlık, not veya kategori ara..." autocomplete="off" />
+      <ul id="searchResultsList" class="search-results"></ul>
+      <p id="searchEmptyText" class="search-empty" hidden data-i18n="searchEmpty">Eşleşen hedef bulunamadı.</p>
+    </div>
+  </div>
+
+  <!-- ===================================================
+       MODAL 4: HEDEF DÜZENLEME
+       =================================================== -->
+  <div id="editModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-header">
+        <h3 id="editModalTitle" class="modal-title" data-i18n="editModalTitle">Hedefi Düzenle</h3>
+        <button type="button" class="modal-close" data-close-modal="editModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="editTaskForm" class="modal-form" novalidate>
+        <div class="field-group">
+          <label for="editTitleInput" class="field-label" data-i18n="goalTitleLabel">Hedef Başlığı</label>
+          <input type="text" id="editTitleInput" class="task-input" maxlength="180" required />
+        </div>
+
+        <div class="edit-two-col">
+          <div class="field-group">
+            <label for="editCategorySelect" class="field-label" data-i18n="categoryLabel">Kategori</label>
+            <select id="editCategorySelect" class="category-select full-width">
+              <option value="genel" data-i18n="cat_genel">Genel</option>
+              <option value="is" data-i18n="cat_is">İş / Okul</option>
+              <option value="saglik" data-i18n="cat_saglik">Sağlık</option>
+              <option value="kisisel" data-i18n="cat_kisisel">Kişisel Gelişim</option>
+              <option value="finans" data-i18n="cat_finans">Finans</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" data-i18n="goalTypeLabel">Hedef Tipi</label>
+            <div class="mini-segment full-segment" role="group">
+              <button type="button" class="mini-seg-btn active" data-edit-type="standard" data-i18n="typeStandard">Standart</button>
+              <button type="button" class="mini-seg-btn" data-edit-type="numeric" data-i18n="typeNumericShort">Sayısal</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="editNumericFields" class="numeric-grid" hidden>
+          <div class="mini-field">
+            <label for="editTargetInput" class="mini-label" data-i18n="targetNumLabel">Hedef Sayı</label>
+            <input type="number" id="editTargetInput" class="mini-input" min="0.1" step="any" value="8" />
+          </div>
+          <div class="mini-field">
+            <label for="editStepInput" class="mini-label" data-i18n="stepShortLabel">Adım (+/-)</label>
+            <input type="number" id="editStepInput" class="mini-input" min="0.1" step="any" value="1" />
+          </div>
+          <div class="mini-field">
+            <label for="editUnitInput" class="mini-label" data-i18n="unitShortLabel">Birim</label>
+            <input type="text" id="editUnitInput" class="mini-input" maxlength="16" data-i18n-placeholder="unitEditPlaceholder" placeholder="bardak, dk" />
+          </div>
+        </div>
+
+        <div id="editParentField" class="field-group" hidden>
+          <label for="editParentSelect" class="field-label" data-i18n="parentLinkLabel">Üst Hedefe Bağla</label>
+          <select id="editParentSelect" class="category-select full-width">
+            <option value="">Bağlantı yok</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="inline-switch">
+            <input type="checkbox" id="editRecurringCheckbox" />
+            <span id="editRecurringLabel">Her dönem otomatik tekrarla</span>
+          </label>
+        </div>
+
+        <div id="editRecurrencePanel" class="sub-panel" hidden>
+          <div class="sub-panel-row">
+            <label for="editRecurrenceRule" class="mini-label" data-i18n="repeatRuleLabel">Tekrar Kuralı</label>
+            <select id="editRecurrenceRule" class="category-select compact-select"></select>
+          </div>
+          <div id="editCustomDaysRow" class="weekday-picker" hidden>
+            <button type="button" class="day-chip" data-edit-day="1">Pzt</button>
+            <button type="button" class="day-chip" data-edit-day="2">Sal</button>
+            <button type="button" class="day-chip" data-edit-day="3">Çar</button>
+            <button type="button" class="day-chip" data-edit-day="4">Per</button>
+            <button type="button" class="day-chip" data-edit-day="5">Cum</button>
+            <button type="button" class="day-chip" data-edit-day="6">Cmt</button>
+            <button type="button" class="day-chip" data-edit-day="0">Paz</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="label-counter-row">
+            <label for="editNoteInput" class="field-label" data-i18n="shortNoteOptLabel">Kısa Not (Opsiyonel)</label>
+            <span id="editNoteCounter" class="char-counter">0/140</span>
+          </div>
+          <input type="text" id="editNoteInput" class="mini-input" maxlength="140" data-i18n-placeholder="editNotePlaceholder" placeholder="Kısa not..." />
+        </div>
+
+        <div class="field-group">
+          <label for="editUrlInput" class="field-label" data-i18n="urlOptLabel">Bağlantı / URL (Opsiyonel)</label>
+          <input type="text" inputmode="url" id="editUrlInput" class="mini-input" maxlength="300" placeholder="https://..." />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="editModal" data-i18n="cancelBtn">İptal</button>
+          <button type="submit" class="btn-primary" data-i18n="saveChangesBtn">Değişiklikleri Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================
+       MODAL 5: TEKRARLAYAN GÖREV SİLME
+       =================================================== -->
+  <div id="deleteRecurringModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle" class="modal-title" data-i18n="delRecTitle">Tekrarlayan Hedefi Kaldır</h3>
+        <button type="button" class="modal-close" data-close-modal="deleteRecurringModal" aria-label="Close">&times;</button>
+      </div>
+      <p id="deleteModalDesc" class="modal-desc">Bu tekrarlayan hedefi nasıl kaldırmak istersiniz?</p>
+      <div class="delete-choice-list">
+        <button type="button" id="deleteOnlyThisBtn" class="choice-btn">
+          <strong data-i18n="delOnlyThisTitle">Sadece bu dönemden kaldır</strong>
+          <span data-i18n="delOnlyThisDesc">Diğer geçmiş ve gelecek dönemlerde görünmeye devam eder.</span>
+        </button>
+        <button type="button" id="deleteFromHereBtn" class="choice-btn">
+          <strong data-i18n="delFromHereTitle">Bu dönem ve sonrasından durdur</strong>
+          <span data-i18n="delFromHereDesc">Geçmiş dönem kayıtlarınız korunur, bugünden itibaren tekrar etmez.</span>
+        </button>
+        <button type="button" id="deleteAllBtn" class="choice-btn danger">
+          <strong data-i18n="delAllTitle">Tüm dönemlerden kalıcı olarak sil</strong>
+          <span data-i18n="delAllDesc">Bu hedefin tüm geçmiş ve gelecek kayıtları silinir.</span>
+        </button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" data-close-modal="deleteRecurringModal" data-i18n="cancelBtn">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirim (Toast) -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="i18n.js" defer></script>
+  <script src="fx.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
